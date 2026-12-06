@@ -1617,11 +1617,7 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
           _this.bookmark = readBookmark();
           _this.cleared = hasClearedDraft();
           _this.pauseHint = '';
-          _this.portraitQuery = null;
           _this.fitWebWidth = false;
-          _this.onWebOrientation = function (event) {
-            if (event.matches) _this.onHide();
-          };
           return _this;
         }
         var _proto = DuelUI.prototype;
@@ -1774,11 +1770,9 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
           });
           CombatEvents.on(EVT_DAMAGED, this.onDamage, this);
           game.on(Game.EVENT_HIDE, this.onHide, this);
-          if (sys.isBrowser && typeof window.matchMedia === 'function') {
-            this.portraitQuery = window.matchMedia('(orientation: portrait)');
-            if (this.portraitQuery.addEventListener) this.portraitQuery.addEventListener('change', this.onWebOrientation);else this.portraitQuery.addListener(this.onWebOrientation);
+          if (sys.isBrowser) {
             screen.on('window-resize', this.adaptWebViewport, this);
-            screen.on('orientation-change', this.adaptWebViewport, this);
+            screen.on('orientation-change', this.onWebOrientation, this);
             this.adaptWebViewport();
           }
           this.layout();
@@ -2164,12 +2158,15 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
         _proto.onHide = function onHide() {
           if (this.mode === 'fight') this.setMode('pause');
         };
+        _proto.onWebOrientation = function onWebOrientation() {
+          this.clearTouches();
+          this.adaptWebViewport();
+        };
         _proto.adaptWebViewport = function adaptWebViewport() {
-          var _this$portraitQuery;
           var _screen$windowSize = screen.windowSize,
             width = _screen$windowSize.width,
             height = _screen$windowSize.height;
-          if ((_this$portraitQuery = this.portraitQuery) != null && _this$portraitQuery.matches || width <= 0 || height <= 0) return;
+          if (width <= 0 || height <= 0) return;
           var design = view.getDesignResolutionSize();
           var fitWidth = width / height < design.width / design.height;
           if (fitWidth !== this.fitWebWidth) {
@@ -2240,10 +2237,9 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
         _proto.onDestroy = function onDestroy() {
           CombatEvents.off(EVT_DAMAGED, this.onDamage, this);
           game.off(Game.EVENT_HIDE, this.onHide, this);
-          if (this.portraitQuery) {
-            if (this.portraitQuery.removeEventListener) this.portraitQuery.removeEventListener('change', this.onWebOrientation);else this.portraitQuery.removeListener(this.onWebOrientation);
+          if (sys.isBrowser) {
             screen.off('window-resize', this.adaptWebViewport, this);
-            screen.off('orientation-change', this.adaptWebViewport, this);
+            screen.off('orientation-change', this.onWebOrientation, this);
           }
         };
         return DuelUI;

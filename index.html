@@ -42,101 +42,86 @@
       background: #ecebe6;
     }
 
+    #GameDiv { position: relative; }
     #GameCanvas { touch-action: none; }
 
-    #PortraitNotice {
-      display: none;
-      position: fixed;
-      z-index: 10;
-      inset: 0;
-      place-items: center;
-      box-sizing: border-box;
-      padding: 24px;
-      padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
-               max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-      background: #ecebe6;
-      color: #262e2b;
-    }
-
-    .rotate-card { max-width: 320px; }
-    .rotate-card h1 { margin: 18px 0 8px; font-size: 25px; }
-    .rotate-card p { margin: 0; line-height: 1.6; }
-    .phone-outline {
-      display: block;
-      width: 58px;
-      height: 33px;
-      border: 3px solid currentColor;
-      border-radius: 8px;
-      margin: 0 auto;
-      box-sizing: border-box;
-    }
-    #LandscapeFullscreen {
-      padding: 10px 20px;
-      margin-top: 18px;
-      border: 0;
-      border-radius: 8px;
-      color: #fff8e8;
-      background: #993224;
-      font: inherit;
-      min-height: 44px;
-    }
-    #RotationStatus:not(:empty) { margin-top: 12px; }
-
     @media (orientation: portrait) {
-      #GameDiv { visibility: hidden; pointer-events: none; }
-      #PortraitNotice { display: grid; }
+      :root[data-rotating-game] {
+        --safe-top: env(safe-area-inset-right);
+        --safe-right: env(safe-area-inset-bottom);
+        --safe-bottom: env(safe-area-inset-left);
+        --safe-left: env(safe-area-inset-top);
+      }
+    }
+
+    #GameFullscreen {
+      position: absolute;
+      z-index: 2;
+      top: max(6px, var(--safe-top, 0px));
+      right: max(clamp(72px, 13%, 180px), calc(var(--safe-right, 0px) + 62px));
+      padding: 0 9px;
+      border: 1px solid #dcd6c8;
+      border-radius: 10px;
+      color: #262e2b;
+      background: #f9f6ebed;
+      font: 600 13px/1.2 system-ui, sans-serif;
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+      cursor: pointer;
     }
   </style>
 
 </head>
 <body>
-  <div id="GameDiv" cc_exact_fit_screen="true">
+  <div id="GameDiv" cc_exact_fit_screen="true" data-web-landscape>
       <div id="Cocos3dGameContainer">
         <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
       </div>
+      <button id="GameFullscreen" type="button" aria-pressed="false" hidden>全屏</button>
   </div>
-  <section id="PortraitNotice" aria-labelledby="RotateTitle">
-    <div class="rotate-card">
-      <span class="phone-outline" aria-hidden="true"></span>
-      <h1 id="RotateTitle">请横过手机</h1>
-      <p>转到横屏后即可游玩。</p>
-      <button id="LandscapeFullscreen" type="button" hidden>全屏横屏</button>
-      <p id="RotationStatus" role="status"></p>
-    </div>
-  </section>
   <script>
     (function () {
-      const portrait = window.matchMedia('(orientation: portrait)');
-      const gameView = document.getElementById('GameDiv');
-      const fullscreenButton = document.getElementById('LandscapeFullscreen');
-      const status = document.getElementById('RotationStatus');
+      const target = document.body;
+      const button = document.getElementById('GameFullscreen');
+      const requestFullscreen = target.requestFullscreen || target.webkitRequestFullscreen;
+      const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+      const fullscreenAllowed = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+      const orientation = window.screen.orientation;
 
-      function updateOrientation() {
-        gameView.toggleAttribute('inert', portrait.matches);
-        if (!portrait.matches) status.textContent = '';
+      if (!fullscreenAllowed || !requestFullscreen || !exitFullscreen) return;
+
+      function isFullscreen() {
+        return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       }
 
-      if (portrait.addEventListener) portrait.addEventListener('change', updateOrientation);
-      else portrait.addListener(updateOrientation);
-      updateOrientation();
+      function syncButton() {
+        const active = isFullscreen();
+        button.textContent = active ? '退出全屏' : '全屏';
+        button.setAttribute('aria-pressed', String(active));
+      }
 
-      const root = document.documentElement;
-      const orientation = window.screen.orientation;
-      if (!document.fullscreenEnabled || !root.requestFullscreen || !orientation || !orientation.lock) return;
-      fullscreenButton.hidden = false;
-      fullscreenButton.addEventListener('click', async function () {
-        fullscreenButton.disabled = true;
-        const enterFullscreen = !document.fullscreenElement;
+      document.addEventListener('fullscreenchange', syncButton);
+      document.addEventListener('webkitfullscreenchange', syncButton);
+      syncButton();
+      button.hidden = false;
+      button.addEventListener('click', async function () {
+        button.disabled = true;
         try {
-          if (enterFullscreen) await root.requestFullscreen();
-          await orientation.lock('landscape');
-        } catch (error) {
-          if (enterFullscreen && document.fullscreenElement === root) {
-            try { await document.exitFullscreen(); } catch (_) { /* The rotation prompt is still usable. */ }
+          if (isFullscreen()) {
+            await exitFullscreen.call(document);
+          } else {
+            await requestFullscreen.call(target);
+            if (orientation && typeof orientation.lock === 'function') {
+              // Fullscreen is still useful when the browser won't lock orientation.
+              await orientation.lock('landscape').catch(() => {});
+            }
           }
-          if (portrait.matches) status.textContent = '请开启手机的自动旋转，再横过手机。';
+        } catch (_) {
+          // The game remains playable in the current browser viewport.
         } finally {
-          fullscreenButton.disabled = false;
+          syncButton();
+          button.disabled = false;
         }
       });
     })();
