@@ -1,0 +1,39 @@
+{
+    "importBase": "import",
+    "nativeBase": "native",
+    "name": "resources",
+    "deps": [],
+    "uuids": [
+        "46866c6e-dbbe-446f-beba-d7849f4869db",
+        "532ab99e-619e-4e2b-9b4c-261cc25a827c",
+        "85cb9f8a-cd3f-4fce-a28d-c5c1af04be83"
+    ],
+    "paths": {
+        "46866c6e-dbbe-446f-beba-d7849f4869db": [
+            "duel-impact",
+            "cc.AudioClip",
+            1
+        ],
+        "532ab99e-619e-4e2b-9b4c-261cc25a827c": [
+            "ink-heavy",
+            "cc.AudioClip",
+            1
+        ],
+        "85cb9f8a-cd3f-4fce-a28d-c5c1af04be83": [
+            "ink-swing",
+            "cc.AudioClip",
+            1
+        ]
+    },
+    "scenes": {},
+    "packs": {},
+    "versions": {
+        "import": [],
+        "native": []
+    },
+    "redirect": [],
+    "debug": true,
+    "extensionMap": {},
+    "hasPreloadScript": true,
+    "dependencyRelationships": {}
+}
