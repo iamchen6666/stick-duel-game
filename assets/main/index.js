@@ -1411,7 +1411,7 @@ System.register("chunks:///_virtual/DuelHome.ts", ['./rollupPluginModLoBabelHelp
 });
 
 System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelpers.js', 'cc', './PlayerController.ts', './FighterView.ts', './CombatSystem.ts', './Fighter.ts', './DuelConstants.ts', './DuelHome.ts', './ArenaView.ts', './CampaignDesk.ts', './ChapterOne.ts', './InkLandscape.ts'], function (exports) {
-  var _inheritsLoose, _createForOfIteratorHelperLoose, cclegacy, _decorator, Color, macro, input, Input, instantiate, UITransform, Label, UIOpacity, Graphics, KeyCode, Button, sys, game, Game, Vec3, view, Node, Component, PlayerController, FighterView, CombatSystem, CombatEvents, EVT_DAMAGED, Fighter, weaponSkills, FIXED_DT, GROUND_Y, ARENA_RIGHT, ARENA_LEFT, DuelHome, ArenaView, CampaignDesk, OpeningStrip, FIRST_CHAPTER_ENEMY_LIMIT, attributes, pages, markDraftCleared, saveBookmark, BOSS_MIN_HEALTH, readBookmark, hasClearedDraft, ricePaper, lampblack, cinnabar, celadon, brushPanel, brushFont;
+  var _inheritsLoose, _createForOfIteratorHelperLoose, cclegacy, _decorator, Color, macro, input, Input, instantiate, UITransform, Label, UIOpacity, Graphics, KeyCode, Button, sys, game, Game, screen, Vec3, view, ResolutionPolicy, Node, Component, PlayerController, FighterView, CombatSystem, CombatEvents, EVT_DAMAGED, Fighter, weaponSkills, FIXED_DT, GROUND_Y, ARENA_RIGHT, ARENA_LEFT, DuelHome, ArenaView, CampaignDesk, OpeningStrip, FIRST_CHAPTER_ENEMY_LIMIT, attributes, pages, markDraftCleared, saveBookmark, BOSS_MIN_HEALTH, readBookmark, hasClearedDraft, ricePaper, lampblack, cinnabar, celadon, brushPanel, brushFont;
   return {
     setters: [function (module) {
       _inheritsLoose = module.inheritsLoose;
@@ -1433,8 +1433,10 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
       sys = module.sys;
       game = module.game;
       Game = module.Game;
+      screen = module.screen;
       Vec3 = module.Vec3;
       view = module.view;
+      ResolutionPolicy = module.ResolutionPolicy;
       Node = module.Node;
       Component = module.Component;
     }, function (module) {
@@ -1615,6 +1617,11 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
           _this.bookmark = readBookmark();
           _this.cleared = hasClearedDraft();
           _this.pauseHint = '';
+          _this.portraitQuery = null;
+          _this.fitWebWidth = false;
+          _this.onWebOrientation = function (event) {
+            if (event.matches) _this.onHide();
+          };
           return _this;
         }
         var _proto = DuelUI.prototype;
@@ -1767,6 +1774,13 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
           });
           CombatEvents.on(EVT_DAMAGED, this.onDamage, this);
           game.on(Game.EVENT_HIDE, this.onHide, this);
+          if (sys.isBrowser && typeof window.matchMedia === 'function') {
+            this.portraitQuery = window.matchMedia('(orientation: portrait)');
+            if (this.portraitQuery.addEventListener) this.portraitQuery.addEventListener('change', this.onWebOrientation);else this.portraitQuery.addListener(this.onWebOrientation);
+            screen.on('window-resize', this.adaptWebViewport, this);
+            screen.on('orientation-change', this.adaptWebViewport, this);
+            this.adaptWebViewport();
+          }
           this.layout();
           this.setMode('home');
         };
@@ -2150,6 +2164,20 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
         _proto.onHide = function onHide() {
           if (this.mode === 'fight') this.setMode('pause');
         };
+        _proto.adaptWebViewport = function adaptWebViewport() {
+          var _this$portraitQuery;
+          var _screen$windowSize = screen.windowSize,
+            width = _screen$windowSize.width,
+            height = _screen$windowSize.height;
+          if ((_this$portraitQuery = this.portraitQuery) != null && _this$portraitQuery.matches || width <= 0 || height <= 0) return;
+          var design = view.getDesignResolutionSize();
+          var fitWidth = width / height < design.width / design.height;
+          if (fitWidth !== this.fitWebWidth) {
+            this.fitWebWidth = fitWidth;
+            view.setDesignResolutionSize(design.width, design.height, fitWidth ? ResolutionPolicy.FIXED_WIDTH : ResolutionPolicy.FIXED_HEIGHT);
+          }
+          this.layout();
+        };
         _proto.setMode = function setMode(mode) {
           var _this$bookmark$stage, _this$bookmark;
           this.clearTouches();
@@ -2212,6 +2240,11 @@ System.register("chunks:///_virtual/DuelUI.ts", ['./rollupPluginModLoBabelHelper
         _proto.onDestroy = function onDestroy() {
           CombatEvents.off(EVT_DAMAGED, this.onDamage, this);
           game.off(Game.EVENT_HIDE, this.onHide, this);
+          if (this.portraitQuery) {
+            if (this.portraitQuery.removeEventListener) this.portraitQuery.removeEventListener('change', this.onWebOrientation);else this.portraitQuery.removeListener(this.onWebOrientation);
+            screen.off('window-resize', this.adaptWebViewport, this);
+            screen.off('orientation-change', this.adaptWebViewport, this);
+          }
         };
         return DuelUI;
       }(Component)) || _class));

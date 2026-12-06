@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
 
-  <title>Cocos Creator | NewProject</title>
+  <title>火柴人格斗</title>
 
   <!--http://www.html5rocks.com/en/mobile/mobifying/-->
   <meta name="viewport"
-        content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true"/>
+        content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 
   <!--https://developer.apple.com/library/safari/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html-->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,6 +35,58 @@
   <!--<link rel="apple-touch-icon-precomposed" href=".png" />-->
 
   <link rel="stylesheet" type="text/css" href="style.css"/>
+  <style>
+    html, body {
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #ecebe6;
+    }
+
+    #GameCanvas { touch-action: none; }
+
+    #PortraitNotice {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      place-items: center;
+      box-sizing: border-box;
+      padding: 24px;
+      padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+               max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      background: #ecebe6;
+      color: #262e2b;
+    }
+
+    .rotate-card { max-width: 320px; }
+    .rotate-card h1 { margin: 18px 0 8px; font-size: 25px; }
+    .rotate-card p { margin: 0; line-height: 1.6; }
+    .phone-outline {
+      display: block;
+      width: 58px;
+      height: 33px;
+      border: 3px solid currentColor;
+      border-radius: 8px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+    #LandscapeFullscreen {
+      padding: 10px 20px;
+      margin-top: 18px;
+      border: 0;
+      border-radius: 8px;
+      color: #fff8e8;
+      background: #993224;
+      font: inherit;
+      min-height: 44px;
+    }
+    #RotationStatus:not(:empty) { margin-top: 12px; }
+
+    @media (orientation: portrait) {
+      #GameDiv { visibility: hidden; pointer-events: none; }
+      #PortraitNotice { display: grid; }
+    }
+  </style>
 
 </head>
 <body>
@@ -42,7 +94,53 @@
       <div id="Cocos3dGameContainer">
         <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
       </div>
+  </div>
+  <section id="PortraitNotice" aria-labelledby="RotateTitle">
+    <div class="rotate-card">
+      <span class="phone-outline" aria-hidden="true"></span>
+      <h1 id="RotateTitle">请横过手机</h1>
+      <p>转到横屏后即可游玩。</p>
+      <button id="LandscapeFullscreen" type="button" hidden>全屏横屏</button>
+      <p id="RotationStatus" role="status"></p>
     </div>
+  </section>
+  <script>
+    (function () {
+      const portrait = window.matchMedia('(orientation: portrait)');
+      const gameView = document.getElementById('GameDiv');
+      const fullscreenButton = document.getElementById('LandscapeFullscreen');
+      const status = document.getElementById('RotationStatus');
+
+      function updateOrientation() {
+        gameView.toggleAttribute('inert', portrait.matches);
+        if (!portrait.matches) status.textContent = '';
+      }
+
+      if (portrait.addEventListener) portrait.addEventListener('change', updateOrientation);
+      else portrait.addListener(updateOrientation);
+      updateOrientation();
+
+      const root = document.documentElement;
+      const orientation = window.screen.orientation;
+      if (!document.fullscreenEnabled || !root.requestFullscreen || !orientation || !orientation.lock) return;
+      fullscreenButton.hidden = false;
+      fullscreenButton.addEventListener('click', async function () {
+        fullscreenButton.disabled = true;
+        const enterFullscreen = !document.fullscreenElement;
+        try {
+          if (enterFullscreen) await root.requestFullscreen();
+          await orientation.lock('landscape');
+        } catch (error) {
+          if (enterFullscreen && document.fullscreenElement === root) {
+            try { await document.exitFullscreen(); } catch (_) { /* The rotation prompt is still usable. */ }
+          }
+          if (portrait.matches) status.textContent = '请开启手机的自动旋转，再横过手机。';
+        } finally {
+          fullscreenButton.disabled = false;
+        }
+      });
+    })();
+  </script>
   
 
 <!-- Polyfills bundle. -->
