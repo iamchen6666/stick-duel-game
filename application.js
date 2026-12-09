@@ -44,7 +44,7 @@ System.register([], function (_export, _context) {
             var landscapeWeb = typeof document !== 'undefined' && Boolean(document.querySelector('#GameDiv[data-web-landscape]'));
             if (landscapeWeb && cc.sys.isMobile) document.documentElement.setAttribute('data-rotating-game', '');
             return cc.game.init({
-              debugMode: true ? cc.DebugMode.INFO : cc.DebugMode.ERROR,
+              debugMode: false ? cc.DebugMode.INFO : cc.DebugMode.ERROR,
               settingsPath: this.settingsPath,
               overrideSettings: _objectSpread(_objectSpread({}, landscapeWeb ? {
                 screen: {
