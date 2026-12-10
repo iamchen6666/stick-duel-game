@@ -1,0 +1,30 @@
+火柴人格斗 · 战斗音效素材
+
+重锤
+- Pablo Bergel，Anvil #1，铁锤敲打铁砧实录
+  https://bigsoundbank.com/anvil-1-s3589.html
+- Joseph Sardin，Nail and Hammer #1，锤钉实录
+  https://bigsoundbank.com/nail-and-hammer-1-s0005.html
+
+笔锋剑
+- Joseph Sardin，Sword，剑刃擦击实录
+  https://bigsoundbank.com/sword-s0129.html
+
+双针圆规
+- Kenney，Impact Sounds 中的 impactMetal_light_002.ogg
+  https://kenney.nl/assets/impact-sounds
+  https://github.com/euuuuuuan/voidclad-public/blob/main/CREDITS.md
+
+长杆毛笔
+- Joseph Sardin，Block “Meinl” in wood，木块实录
+  https://bigsoundbank.com/block-meinl-in-wood-s0466.html
+- qubodup，竹竿挥动录音，用于毛笔挥动层
+  https://github.com/Barty-Bart/motion-graphics/blob/main/skills/sound-effects/LICENSES.md
+
+共用挥动层
+- Kenney，RPG Audio 中的 cloth2.ogg
+  https://kenney.nl/assets/rpg-audio
+  https://github.com/jarlah/dungeon-haskell/blob/master/assets/CREDITS.md
+
+以上素材均为 CC0 1.0。游戏内对部分录音进行了剪辑、重采样、滤波和分层混音。
+https://creativecommons.org/publicdomain/zero/1.0/
