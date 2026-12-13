@@ -3,6 +3,23 @@
 <head>
   <meta charset="utf-8">
 
+  <!-- art-start -->
+<link rel="preload" href="assets/resources/native/b5/b50bbce1-d195-4792-b808-09a2bbbfa135.jpg" as="image" crossorigin="anonymous">
+<link rel="preload" href="assets/resources/native/7d/7de09bee-6a10-45c1-b16f-9e95a6a1be2e.webp" as="image" type="image/webp" crossorigin="anonymous">
+<script>
+(function(){
+    var entry=0,urls=["assets/resources/native/da/dabd2d7b-9d82-4662-9a59-d95318083a4b.webp","assets/resources/native/7e/7e379c98-708e-400a-aee5-7c0ddf5a0ee9.webp","assets/resources/native/e5/e51187a3-c7b7-425d-8ec4-dec745fe7a32.webp","assets/resources/native/e5/e51187a3-c7b7-425d-8ec4-dec745fe7a32.webp","assets/resources/native/f5/f500f89f-a52f-4188-b3f5-06dd54fa46ed.webp","assets/resources/native/98/985d9eae-7b90-4c39-95e9-8b5c30f7c806.webp"];
+    try{
+        var saved=JSON.parse(localStorage.getItem('stickduel.draft.easy.v1')||localStorage.getItem('stickduel.draft.hard.v1')||'null');
+        if(saved&&Number.isInteger(saved.stage)&&saved.stage>=0&&saved.stage<5)
+            entry=saved.stage===0&&saved.gate==='next'?5:saved.stage;
+    }catch(e){}
+    var link=document.createElement('link');
+    link.rel='preload';link.as='image';link.type='image/webp';link.crossOrigin='anonymous';
+    link.href=urls[entry];document.head.appendChild(link);
+})();
+</script>
+<!-- art-end -->
   <title>不落款</title>
 
   <!--http://www.html5rocks.com/en/mobile/mobifying/-->
@@ -85,7 +102,7 @@ var _hmt = _hmt || [];
   s.parentNode.insertBefore(hm, s);
 })();
 </script>
-<!-- Release 2026-12-13 · Shrine -->
+<!-- Release 2026-12-13 · Flight -->
 </head>
 <body>
   <div id="GameDiv" cc_exact_fit_screen="true" data-web-landscape>
