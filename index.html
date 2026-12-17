@@ -15,7 +15,7 @@
     try{
         var saved=JSON.parse(localStorage.getItem('stickduel.draft.easy.v1')||localStorage.getItem('stickduel.draft.hard.v1')||'null');
         if(saved&&Number.isInteger(saved.stage)&&saved.stage>=0&&saved.stage<5)
-            entry=saved.stage===0&&saved.gate==='next'?5:saved.stage;
+            entry=saved.stage;
     }catch(e){}
     var link=document.createElement('link');
     link.rel='preload';link.as='image';link.type='image/webp';link.crossOrigin='anonymous';
@@ -105,7 +105,7 @@ var _hmt = _hmt || [];
   s.parentNode.insertBefore(hm, s);
 })();
 </script>
-<!-- Release 2026-12-13 · Landing -->
+<!-- Release 2026-12-17 · Portal -->
 </head>
 <body>
   <div id="GameDiv" cc_exact_fit_screen="true" data-web-landscape>
