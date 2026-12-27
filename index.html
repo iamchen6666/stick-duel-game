@@ -7,7 +7,7 @@
 <link rel="preload" as="script" href="cocos-js/_virtual_cc-C6aOtQS_.js">
 <link rel="preload" as="script" href="index.js">
 <link rel="preload" as="script" href="application.js">
-<link rel="preload" href="assets/resources/native/b5/b50bbce1-d195-4792-b808-09a2bbbfa135.jpg" as="image" crossorigin="anonymous">
+<link rel="preload" href="assets/resources/native/c7/c7adf1da-162e-44d3-806d-3a367f1584a7.webp" as="image" crossorigin="anonymous">
 <link rel="preload" href="assets/resources/native/7d/7de09bee-6a10-45c1-b16f-9e95a6a1be2e.webp" as="image" type="image/webp" crossorigin="anonymous">
 <script>
 (function(){
@@ -95,6 +95,19 @@
       cursor: pointer;
     }
     #GameFullscreen:active { transform: translateY(2px); filter: brightness(.9); }
+    #GameFullscreen {
+      background:rgba(249,237,214,.86); color:#302a22; border:1px solid #a38c64;
+      border-radius:6px; box-shadow:inset 0 0 0 2px #fff3d888,0 1px 3px #51371a35;
+      width:46px; min-height:42px; font-size:0; padding:0;
+    }
+    #GameFullscreen::before {content:"";display:inline-block;width:19px;height:19px;
+      background:linear-gradient(currentColor,currentColor) top left/7px 3px,linear-gradient(currentColor,currentColor) top right/7px 3px,
+        linear-gradient(currentColor,currentColor) bottom left/7px 3px,linear-gradient(currentColor,currentColor) bottom right/7px 3px,
+        linear-gradient(currentColor,currentColor) top left/3px 7px,linear-gradient(currentColor,currentColor) top right/3px 7px,
+        linear-gradient(currentColor,currentColor) bottom left/3px 7px,linear-gradient(currentColor,currentColor) bottom right/3px 7px;
+      background-repeat:no-repeat;
+    }
+    #GameFullscreen[aria-pressed="true"]::before{transform:scale(.78);color:#9a3c26}
   </style>
 
 <link rel="author" href="art-credits.txt"><script>
@@ -107,7 +120,7 @@ var _hmt = _hmt || [];
   s.parentNode.insertBefore(hm, s);
 })();
 </script>
-<!-- Release 2026-12-26 · Ink97 -->
+<!-- Release Jiang98 · 踏入江湖 -->
 </head>
 <body>
   <div id="GameDiv" cc_exact_fit_screen="true" data-web-landscape>
@@ -134,6 +147,7 @@ var _hmt = _hmt || [];
       function syncButton() {
         const active = isFullscreen();
         button.textContent = active ? '退出全屏' : '全屏';
+        button.title=button.textContent;button.setAttribute('aria-label',button.textContent);
         button.setAttribute('aria-pressed', String(active));
       }
 
